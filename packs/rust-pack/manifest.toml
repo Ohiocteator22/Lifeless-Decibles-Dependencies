@@ -1,0 +1,171 @@
+# Decibles+ toolchain pack manifest — Rust Pack
+#
+# Schema: docs/MANIFEST_SPEC.md — schema_version 1. `layout` tells pack CI
+# how to place each component (see tools/build_pack.py): every Rust dist
+# tarball extracts a single top-level component directory (rustc/, cargo/,
+# rust-std-<target>/, …) that overlays into the pack root, which is exactly
+# how the official `rust` composite installer assembles a prefix.
+#
+# Pins: https://static.rust-lang.org/dist/channel-rust-stable.toml
+# (date 0ef1bc386 2026-11-09), fetched 2026-11-18.
+# egui and Slint are NOT pack content — they are cargo dependencies of user
+# projects; the pack ships rustc/cargo/std/clippy/rustfmt only.
+
+schema_version = 1
+id      = "rust-pack"
+name    = "Rust Pack"
+vendor  = "The Rust Project Developers"
+
+[license]
+spdx         = "Apache-2.0 OR MIT"
+license_file = "pack-THIRDPARTY.md"
+
+[[components]]
+id = "rustc"
+version = "1.100.0"
+layout = "merge-top"
+
+[components.targets.aarch64-apple-darwin]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rustc-1.100.0-aarch64-apple-darwin.tar.gz"
+sha256     = "6781021dd0f71f0a3e2d72e2945ced97a925e4f513996d33a2550de187fe6d6c"
+size_bytes = 87064841
+
+[components.targets.aarch64-unknown-linux-gnu]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rustc-1.100.0-aarch64-unknown-linux-gnu.tar.gz"
+sha256     = "7ccc960846f81e016086f1931dedadd837a3317da80e0114df68651145c0f43b"
+size_bytes = 108694255
+
+[components.targets.x86_64-apple-darwin]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rustc-1.100.0-x86_64-apple-darwin.tar.gz"
+sha256     = "7c3fece1d0e6e71c3cb59aaf273fde563bc14efcecdad51fd707d05a016c2341"
+size_bytes = 106543272
+
+[components.targets.x86_64-pc-windows-msvc]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rustc-1.100.0-x86_64-pc-windows-msvc.tar.gz"
+sha256     = "94301a26b63fa0861b4b5a588afa92310ae4a5aa1751609bbcef1142e9664baa"
+size_bytes = 138015354
+
+[components.targets.x86_64-unknown-linux-gnu]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rustc-1.100.0-x86_64-unknown-linux-gnu.tar.gz"
+sha256     = "67b0e85ff4b3eee83c48b8ae1da10dd0bcd60b43d02cd0e7df78c59d19f6b960"
+size_bytes = 143589524
+
+[[components]]
+id = "cargo"
+version = "1.100.0"
+layout = "merge-top"
+
+[components.targets.aarch64-apple-darwin]
+url        = "https://static.rust-lang.org/dist/2026-11-12/cargo-1.100.0-aarch64-apple-darwin.tar.gz"
+sha256     = "b3bbd1d2c6a5c263b43ca0751fd6d25238bc88aac5b0fdd85d33d6275c41891e"
+size_bytes = 13019835
+
+[components.targets.aarch64-unknown-linux-gnu]
+url        = "https://static.rust-lang.org/dist/2026-11-12/cargo-1.100.0-aarch64-unknown-linux-gnu.tar.gz"
+sha256     = "b3acccbba065da7e97c20592442f104bd9554d54bf87a323bba8a1d6e61282eb"
+size_bytes = 14688665
+
+[components.targets.x86_64-apple-darwin]
+url        = "https://static.rust-lang.org/dist/2026-11-12/cargo-1.100.0-x86_64-apple-darwin.tar.gz"
+sha256     = "639107fb67e9974402d07a162d67493d5f7b643f9904a725648c55f088e38001"
+size_bytes = 13369505
+
+[components.targets.x86_64-pc-windows-msvc]
+url        = "https://static.rust-lang.org/dist/2026-11-12/cargo-1.100.0-x86_64-pc-windows-msvc.tar.gz"
+sha256     = "3414e3504c016e8e17f9be2b359c1585c26a7589515bd775367b754a3a0a8c9d"
+size_bytes = 13698221
+
+[components.targets.x86_64-unknown-linux-gnu]
+url        = "https://static.rust-lang.org/dist/2026-11-12/cargo-1.100.0-x86_64-unknown-linux-gnu.tar.gz"
+sha256     = "4e7fc3cbe98e23c88a3c6ce37f834e3ffbc91536789782c4c4a9670df6b16a49"
+size_bytes = 14503535
+
+[[components]]
+id = "rust-std"
+version = "1.100.0"
+layout = "merge-top"
+
+[components.targets.aarch64-apple-darwin]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rust-std-1.100.0-aarch64-apple-darwin.tar.gz"
+sha256     = "4709763e3033e3e31d219db1457b0f4d7251f77525f8c312df2867d2d617dea5"
+size_bytes = 48385420
+
+[components.targets.aarch64-unknown-linux-gnu]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rust-std-1.100.0-aarch64-unknown-linux-gnu.tar.gz"
+sha256     = "89b01323a6611c9382a401282fb66eb80f1f3241df3e139d3df41afbd2da314b"
+size_bytes = 50334812
+
+[components.targets.x86_64-apple-darwin]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rust-std-1.100.0-x86_64-apple-darwin.tar.gz"
+sha256     = "db80fa393d03e2d7f4ed08dc22cda9080c1a0d5e41d9a694435ae1e8f0691a1f"
+size_bytes = 48737051
+
+[components.targets.x86_64-pc-windows-msvc]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rust-std-1.100.0-x86_64-pc-windows-msvc.tar.gz"
+sha256     = "8f8d40104ab98eab12e5d48a3a8b1499d1fb14d1c01399954ea78e76a2693b0d"
+size_bytes = 37059362
+
+[components.targets.x86_64-unknown-linux-gnu]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rust-std-1.100.0-x86_64-unknown-linux-gnu.tar.gz"
+sha256     = "61eb09d68b338e230d698716927bd4623049c9910ef4a4972e66d763d66ed9e1"
+size_bytes = 50206772
+
+[[components]]
+id = "clippy"
+version = "1.100.0"
+layout = "merge-top"
+
+[components.targets.aarch64-apple-darwin]
+url        = "https://static.rust-lang.org/dist/2026-11-12/clippy-1.100.0-aarch64-apple-darwin.tar.gz"
+sha256     = "2d69c78974c84d6a762164fdef5bed30e6839cc23b0cb90e2e4ed51d131a4044"
+size_bytes = 4571863
+
+[components.targets.aarch64-unknown-linux-gnu]
+url        = "https://static.rust-lang.org/dist/2026-11-12/clippy-1.100.0-aarch64-unknown-linux-gnu.tar.gz"
+sha256     = "41920025e43c858e777177468698a88fc270bcceb6ba61059aac1dfee4da1d37"
+size_bytes = 5712312
+
+[components.targets.x86_64-apple-darwin]
+url        = "https://static.rust-lang.org/dist/2026-11-12/clippy-1.100.0-x86_64-apple-darwin.tar.gz"
+sha256     = "8e535a554bafd45a9502595a7d22401cdfbb3eeb15af9992f49790ded4e602b8"
+size_bytes = 4758861
+
+[components.targets.x86_64-pc-windows-msvc]
+url        = "https://static.rust-lang.org/dist/2026-11-12/clippy-1.100.0-x86_64-pc-windows-msvc.tar.gz"
+sha256     = "a153b4b68afffb14b1fd4310c2403b3ca3cfc801ba65f72ab1c3d352cb12d3ef"
+size_bytes = 6153610
+
+[components.targets.x86_64-unknown-linux-gnu]
+url        = "https://static.rust-lang.org/dist/2026-11-12/clippy-1.100.0-x86_64-unknown-linux-gnu.tar.gz"
+sha256     = "277a9abd9378561d11fb67a9eb5c08895e207d07dfd985a67197aa47e030856f"
+size_bytes = 6960225
+
+[[components]]
+id = "rustfmt"
+version = "1.100.0"
+layout = "merge-top"
+
+[components.targets.aarch64-apple-darwin]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rustfmt-1.100.0-aarch64-apple-darwin.tar.gz"
+sha256     = "64dbe653b1424c6ea54c4a2ec1e1e4dc90db1493d0b9ee6a795a6656b40fb8d3"
+size_bytes = 2265111
+
+[components.targets.aarch64-unknown-linux-gnu]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rustfmt-1.100.0-aarch64-unknown-linux-gnu.tar.gz"
+sha256     = "e555f81eccd5e2f741732be3f6784d073946eadbf2e00f4112dfdabc6c36c13e"
+size_bytes = 3089014
+
+[components.targets.x86_64-apple-darwin]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rustfmt-1.100.0-x86_64-apple-darwin.tar.gz"
+sha256     = "870d2e5bbb5e0ca0dc0cb78176fc7ce89b97617ab132223494ae67d375e6b927"
+size_bytes = 2397784
+
+[components.targets.x86_64-pc-windows-msvc]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rustfmt-1.100.0-x86_64-pc-windows-msvc.tar.gz"
+sha256     = "8dc17cbc6f2b2a6954bd35deece48791ef4e01fdca12d74ac1be2a2e55e3a28d"
+size_bytes = 4140877
+
+[components.targets.x86_64-unknown-linux-gnu]
+url        = "https://static.rust-lang.org/dist/2026-11-12/rustfmt-1.100.0-x86_64-unknown-linux-gnu.tar.gz"
+sha256     = "b62ba6e046a5580c52f24a817101734b73e76ea0724fc6a21d57fba4db345ced"
+size_bytes = 3189101

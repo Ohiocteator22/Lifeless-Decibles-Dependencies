@@ -1,0 +1,36 @@
+# Decibles+ registry index — served from this repository.
+#
+# Schema: docs/MANIFEST_SPEC.md (Lifeless-Decibles) — schema_version 1.
+# `status = "planned"` packs are listed for visibility but are not installable
+# until a pack build has been published by CI.
+
+schema_version = 1
+name = "Lifeless-Decibles Dependencies"
+
+[[packs]]
+id            = "python-pack"
+name          = "Python Pack"
+description   = "CPython 3.12 + uv + PyInstaller for building single-executable and portable-folder desktop apps"
+status        = "planned"
+manifest_path = "packs/python-pack/manifest.toml"
+
+[[packs]]
+id            = "rust-pack"
+name          = "Rust Pack"
+description   = "Standalone rustc + cargo from the official dist tarballs"
+status        = "planned"
+manifest_path = "packs/rust-pack/manifest.toml"
+
+[[packs]]
+id            = "cpp-pack"
+name          = "C++ Pack"
+description   = "MinGW-w64 / llvm-mingw + CMake + Dear ImGui (MSVC cannot be redistributed)"
+status        = "planned"
+manifest_path = "packs/cpp-pack/manifest.toml"
+
+[[packs]]
+id            = "go-pack"
+name          = "Go Pack"
+description   = "Go toolchain for desktop apps (Fyne needs CGO; see docs/PACK_AUTHORING.md)"
+status        = "planned"
+manifest_path = "packs/go-pack/manifest.toml"

@@ -1,0 +1,110 @@
+name: Build packs
+
+# Manual dispatch only: pack builds download pinned upstream releases
+# (~50-400 MB per target) and must not run on every push.
+#
+# Every build:
+#   1. downloads the archives pinned in packs/<id>/manifest.toml,
+#   2. verifies their SHA-256 against the manifest,
+#   3. assembles the pack tree according to each component's `layout`,
+#   4. pip-installs pinned extras (python pack, optional),
+#   5. generates the archive-level decibles-manifest.toml,
+#   6. compresses with Zstandard and attaches a .sha256 sidecar,
+#   7. uploads the artifacts (optionally attaches them to a release and
+#      regenerates registry.toml via tools/gen_registry.py).
+
+on:
+  workflow_dispatch:
+    inputs:
+      pack:
+        description: "Pack id to build (python-pack | rust-pack | cpp-pack | go-pack)"
+        required: false
+        default: python-pack
+      target:
+        description: "Which targets to build (linux | windows | macos | all)"
+        required: false
+        default: "linux"
+      extras:
+        description: "Python-pack pip extras (comma list, pinned in the manifest)"
+        required: false
+        default: ""
+      publish:
+        description: "Attach archives to a GitHub release and regenerate registry.toml"
+        type: boolean
+        default: false
+      release_tag:
+        description: "Release tag used when publish=true"
+        required: false
+        default: packs-latest
+
+concurrency:
+  group: build-packs-${{ github.event.inputs.pack }}-${{ github.event.inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            short: linux
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            short: windows
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            short: macos
+    runs-on: ${{ matrix.os }}
+    if: ${{ github.event.inputs.target == 'all' || github.event.inputs.target == '' || github.event.inputs.target == matrix.short }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate manifests before building
+        run: python tools/validate_manifests.py --root .
+      - name: Install compression dependency
+        run: python -m pip install zstandard
+      - name: Build pack
+        run: >
+          python tools/build_pack.py
+          --pack "${{ github.event.inputs.pack || 'python-pack' }}"
+          --target ${{ matrix.target }}
+          --out dist
+          --with-pyinstaller true
+          --extras "${{ github.event.inputs.extras || '' }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-${{ github.event.inputs.pack || 'python-pack' }}-${{ matrix.target }}
+          path: dist/*.tar.zst*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: ${{ github.event.inputs.publish }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download all pack artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Regenerate registry.toml from built packs
+        run: >
+          python tools/gen_registry.py
+          --url-prefix "https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.release_tag || 'packs-latest' }}"
+      - name: Attach packs and registry to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_tag || 'packs-latest' }}
+          draft: true
+          files: |
+            dist/*.tar.zst
+            dist/*.tar.zst.sha256
+            registry.toml
