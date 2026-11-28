@@ -5,7 +5,10 @@
 
 [advisories]
 vulnerability = "deny"
-unmaintained = "warn"
+# cargo-deny >= 0.18: `unmaintained` is a scope selector
+# (all | workspace | transitive | none), not a lint level. Unmaintained
+# advisory hits are reported as warnings and do not fail the check.
+unmaintained = "all"
 yanked = "deny"
 
 [licenses]

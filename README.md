@@ -1,100 +1,46 @@
-# Lifeless-Decibles — the Decibles boilerplate
+# Lifeless-Decibles-Dependencies
 
-**Decibles** is a native *Code-to-Executable Studio*: an IDE, a package
-manager, an archive system, a dependency resolver and a runtime environment
-that are independent of any particular programming language. This repository
-is the **application build** implemented over the open scaffold: a working
-native IDE shell (file explorer, highlighted editor, PTY terminal, build
-runner) plus the Decibles+ platform libraries with their security tests.
+The Decibles+ package repository: toolchain pack manifests, the pack build
+pipeline, and the registry index that the Decibles IDE consumes.
 
-- Language: Rust (stable) · Targets: Windows, Linux, macOS
-- UI: `egui`/`eframe` (native, no web stack)
-- Licensing: open core — see [docs/OPEN_CORE.md](docs/OPEN_CORE.md)
+- `registry.toml` — the pack index (`schema_version = 1`, see the
+  Lifeless-Decibles repo's `docs/MANIFEST_SPEC.md`).
+- `packs/<id>/manifest.toml` — per-pack manifests with **hash-pinned upstream
+  archives** (`sha256` is verified by CI; drift fails the build).
+- `tools/validate_manifests.py` — schema validation, run on every push/PR.
+- `tools/build_pack.py` — the pack assembler: download pinned upstream →
+  verify → assemble → generate `decibles-manifest.toml` → compress as
+  `.tar.zst` → `.sha256` sidecar.
+- `.github/workflows/build-packs.yml` — manual pack builds for
+  `x86_64-pc-windows-msvc`, `x86_64-unknown-linux-gnu`,
+  `aarch64-apple-darwin`.
 
-## What is implemented (v0.7.0-dev — roadmap Phases 1–7)
+## Verified end-to-end (2026-11-18)
 
-| Part | State |
-| --- | --- |
-| Cargo workspace, CI, formatting, supply-chain config | done |
-| `decibles-core` (paths, config, logging, errors) | done |
-| `decibles-archive` — manifest-driven `.tar.zst` extraction | done, hostile-archive corpus green |
-| `decibles-store` — content-addressed store, refcounting, hardlinks | done |
-| `decibles-registry` — registry/manifest parsing + dependency-graph validation | done |
-| `decibles-env` — scoped child environments, library-path injection | done |
-| `decibles-installer` — transactional installs, retry+resume downloads, registry sync, per-pack locks | done |
-| `decibles-runtime` — scoped build execution, capture, cancel, JSONL history, WSL2 bridge | done |
-| `decibles-terminal` — PTY sessions (ConPTY/openpty), ring buffer, kill | done |
-| `decibles-project` — decibles.toml, templates + release scripts, language detection | done |
-| `decibles-editor` — syntect engine + egui layout bridge | done |
-| `decibles-ui` — explorer, editor tabs, terminal, build output, toolchain browser, settings | working v1 |
-| `decibles` binary — IDE + `install`/`uninstall`/`packs`/`run`/`env`/`registry`/`doctor` CLI | done |
-| Toolchain packs — python/go/cpp recipes pinned & verified; rust recipe pinned | done (CI assembles) |
-| CI/CD — build-ide.yml (3 OS), build-packs.yml (4 packs), release gate with cargo-deny | done |
-| Hardening — concurrent installs, uninstall safety, rollback, security regression gate | done |
+The Linux `python-pack` build was run locally against the pinned sources:
+CPython 3.12.16 + uv 0.13.9 + PyInstaller 6.11.1 → 8232 files, zero links,
+and the produced archive was checked 1:1 against its generated
+`decibles-manifest.toml` — the exact format the Decibles extractor enforces.
 
-See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for the
-per-phase detail and [CHANGELOG.md](CHANGELOG.md) for the iteration history.
+## Current pins (python-pack)
 
-## Quick start
+| Component | Version | Upstream |
+| --- | --- | --- |
+| cpython | 3.12.16+20261110 | [python-build-standalone](https://github.com/astral-sh/python-build-standalone) `install_only_stripped` |
+| uv | 0.13.9 | [astral-sh/uv](https://github.com/astral-sh/uv) |
 
-```sh
-cargo build --workspace
-cargo test --workspace               # 119 tests, incl. PTY + hostile archives + installer hardening
-cargo run -p decibles-app            # launches the IDE
-cargo run -p decibles-app -- ~/src/my-project
-cargo run -p decibles-app -- install path/to/pack.tar.zst   # headless pack install
-cargo run -p decibles-app -- packs                          # list installed packs
-cargo run -p decibles-app -- run -- python3 --version       # run inside the project toolchain
-cargo run -p decibles-app -- registry add main https://…/registry.toml   # cache a registry
-cargo run -p decibles-app -- doctor [--json]                # platform + installation health
-```
+PyInstaller is pip-installed at pack-build time (pinned `6.11.1`) so it
+always matches the bundled interpreter — see `docs/PACK_AUTHORING.md`.
 
-## Repository layout
+## Status
 
-```
-crates/
-  decibles-core      paths (~/.decibles), config.toml, logging, errors
-  decibles-archive   secure .tar.zst pack extraction (manifest-driven)
-  decibles-store     content-addressed component store, refcounting
-  decibles-registry  registry.toml + toolchain manifest schemas
-  decibles-env       scoped child-process environments
-  decibles-runtime   build execution, output capture, cancellation
-  decibles-terminal  PTY sessions for the built-in terminal
-  decibles-project   decibles.toml projects, language detection
-  decibles-editor    syntax highlighting behind a swappable trait
-  decibles-ui        the application shell (FSL-licensed UI layer)
-  decibles-app       the `decibles` binary
-docs/                architecture, security model, manifest spec, roadmap
-.github/             CI and release workflows
-```
-
-## Documentation
-
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — crate map, threading, conventions
-- [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md) — threat model for pack installation
-- [docs/MANIFEST_SPEC.md](docs/MANIFEST_SPEC.md) — pack and registry manifest formats
-- [docs/DECIBLES_HOME.md](docs/DECIBLES_HOME.md) — the `~/.decibles/` layout
-- [docs/OPEN_CORE.md](docs/OPEN_CORE.md) — what is Apache-2.0, what is FSL
-- [docs/ROADMAP.md](docs/ROADMAP.md) — the development roadmap
-- [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) — first-hour flow
-- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) — symptoms → fixes
-- [docs/SDK.md](docs/SDK.md) — platform-library APIs + adding a language
-- [docs/SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) — platform × feature support
-- [docs/VERSIONING.md](docs/VERSIONING.md) — scheme and compatibility rules
-- [docs/MAINTENANCE.md](docs/MAINTENANCE.md) — triage, releases, incidents
-
-## Setting up your repository copy
-
-See [SETUP.md](SETUP.md) for the exact commands to push this repository
-(for example
-[Ohiocteator22/Lifeless-Decibles](https://github.com/Ohiocteator22/Lifeless-Decibles))
-and how the scaffold fork relates to this build.
+All packs are `planned` in the registry until CI publishes archives to
+external storage (Phase 5 of the roadmap — CDN/registry selection). After
+the first published build, flip the pack to `released` and record the pack
+archive checksum in the release notes.
 
 ## License
 
-The application layer (`decibles-ui`, `decibles-app`) is licensed under the
-[Functional Source License, Version 1.1, MIT Future License](LICENSE)
-(FSL-1.1-MIT). The platform libraries under `crates/` are
-[Apache-2.0](LICENSES/Apache-2.0.txt). Toolchain packs and manifests in the
-[Lifeless-Decibles-Dependencies](https://github.com/Ohiocteator22/Lifeless-Decibles-Dependencies)
-repository are MIT-licensed.
+MIT — the manifests and build recipes are maximally reusable. Upstream
+toolchains keep their own licenses, recorded per pack in the manifest's
+`license.spdx` field and shipped in the pack's `pack-THIRDPARTY.md`.

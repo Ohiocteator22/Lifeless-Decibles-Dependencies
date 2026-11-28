@@ -2,7 +2,8 @@ name: Validate manifests
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
 
 concurrency:

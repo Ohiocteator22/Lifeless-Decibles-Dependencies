@@ -12,6 +12,13 @@ name: Build packs
 #   6. compresses with Zstandard and attaches a .sha256 sidecar,
 #   7. uploads the artifacts (optionally attaches them to a release and
 #      regenerates registry.toml via tools/gen_registry.py).
+#
+# NOTE ON THE MATRIX: GitHub Actions does not allow `matrix.*` inside a
+# job-level `if:` (the matrix context is not bound at that evaluation
+# point, which used to fail with "Unrecognized named-value: 'matrix'").
+# The requested `target` input is therefore expanded into the matrix
+# JSON by the tiny `plan` job below, and `build` consumes it with
+# `fromJSON()` — the documented dynamic-matrix pattern.
 
 on:
   workflow_dispatch:
@@ -42,22 +49,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    # Expand the `target` dispatch input into the build matrix. Only
+    # fixed literals are matched — anything else (including `all` or an
+    # empty value) falls through to the full three-target matrix.
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.expand.outputs.matrix }}
+    steps:
+      - id: expand
+        shell: bash
+        run: |
+          target="${{ github.event.inputs.target || 'all' }}"
+          case "$target" in
+            linux)
+              m='{"include":[{"os":"ubuntu-latest","target":"x86_64-unknown-linux-gnu","short":"linux"}]}'
+              ;;
+            windows)
+              m='{"include":[{"os":"windows-latest","target":"x86_64-pc-windows-msvc","short":"windows"}]}'
+              ;;
+            macos)
+              m='{"include":[{"os":"macos-latest","target":"aarch64-apple-darwin","short":"macos"}]}'
+              ;;
+            *)
+              m='{"include":[{"os":"ubuntu-latest","target":"x86_64-unknown-linux-gnu","short":"linux"},{"os":"windows-latest","target":"x86_64-pc-windows-msvc","short":"windows"},{"os":"macos-latest","target":"aarch64-apple-darwin","short":"macos"}]}'
+              ;;
+          esac
+          echo "matrix=$m" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: plan
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-            short: linux
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            short: windows
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            short: macos
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
-    if: ${{ github.event.inputs.target == 'all' || github.event.inputs.target == '' || github.event.inputs.target == matrix.short }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -83,7 +108,10 @@ jobs:
 
   publish:
     needs: build
-    if: ${{ github.event.inputs.publish }}
+    # `github.event.inputs.publish` is the string "true"/"false"; a bare
+    # `${{ github.event.inputs.publish }}` would treat "false" as truthy,
+    # so compare explicitly.
+    if: github.event.inputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
