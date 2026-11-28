@@ -1,0 +1,15 @@
+[package]
+name = "decibles-editor"
+description = "Code editor engine: syntax highlighting behind a swappable trait"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+egui = { workspace = true }
+syntect = { workspace = true }
+thiserror = { workspace = true }

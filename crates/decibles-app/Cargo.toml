@@ -1,0 +1,30 @@
+[package]
+name = "decibles-app"
+description = "Decibles — Code-to-Executable Studio (application binary)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license = "FSL-1.1-MIT"
+publish = false
+
+[dependencies]
+decibles-core = { workspace = true }
+decibles-env = { workspace = true }
+decibles-installer = { workspace = true }
+decibles-project = { workspace = true }
+decibles-registry = { workspace = true }
+decibles-runtime = { workspace = true }
+decibles-ui = { workspace = true }
+eframe = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[bin]]
+name = "decibles"
+path = "src/main.rs"

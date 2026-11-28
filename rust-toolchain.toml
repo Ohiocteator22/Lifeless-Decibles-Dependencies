@@ -1,0 +1,5 @@
+# Decibles builds with the current stable Rust release.
+# Contributors: rustup will install the pinned channel automatically.
+[toolchain]
+channel = "stable"
+components = ["clippy", "rustfmt"]

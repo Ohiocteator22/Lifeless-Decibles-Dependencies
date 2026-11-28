@@ -1,0 +1,28 @@
+[package]
+name = "decibles-ui"
+description = "Decibles application shell and panels (FSL-licensed UI layer)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license = "FSL-1.1-MIT"
+publish = false
+
+[dependencies]
+decibles-core = { workspace = true }
+decibles-editor = { workspace = true }
+decibles-env = { workspace = true }
+decibles-installer = { workspace = true }
+decibles-project = { workspace = true }
+decibles-registry = { workspace = true }
+decibles-runtime = { workspace = true }
+decibles-terminal = { workspace = true }
+eframe = { workspace = true }
+egui = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+walkdir = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

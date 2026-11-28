@@ -1,0 +1,74 @@
+name: build-ide
+
+# Platform-specific Decibles IDE builds (roadmap Phase 5).
+# fmt/clippy/tests run in ci.yml; this workflow builds the release IDE on
+# all three platforms and attaches bundles as artifacts on every push to
+# main. Cutting a tagged release is release.yml's job (Phase 7).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-ide-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: macos-latest
+            target: aarch64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libx11-dev libwayland-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Build release binary
+        run: cargo build --release -p decibles-app
+      - name: Stage bundle (posix)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p bundle
+          cp target/release/decibles bundle/decibles${{ runner.os == 'macOS' && '.app-bin' || '' }}
+          cp README.md bundle/
+          cp LICENSE* bundle/ 2>/dev/null || true
+          cd bundle && tar -czf ../decibles-${{ matrix.target }}.tar.gz . && cd ..
+      - name: Stage bundle (windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force bundle | Out-Null
+          Copy-Item target/release/decibles.exe bundle/
+          Copy-Item README.md bundle/
+          Compress-Archive -Path bundle/* -DestinationPath decibles-${{ matrix.target }}.zip
+      - name: Checksums
+        shell: pwsh
+        run: |
+          if ($IsWindows) { Get-FileHash decibles-*.zip -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $($_.Path)" } | Out-File -Encoding ascii decibles-checksums.txt }
+          else { sha256sum decibles-*.tar.gz > decibles-checksums.txt }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decibles-${{ matrix.target }}
+          path: |
+            decibles-*.tar.gz
+            decibles-*.zip
+            decibles-checksums.txt
+          if-no-files-found: error

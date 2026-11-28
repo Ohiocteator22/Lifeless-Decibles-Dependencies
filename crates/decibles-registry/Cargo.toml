@@ -1,0 +1,15 @@
+[package]
+name = "decibles-registry"
+description = "registry.toml and toolchain manifest parsing and validation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+serde = { workspace = true }
+toml = { workspace = true }
+thiserror = { workspace = true }

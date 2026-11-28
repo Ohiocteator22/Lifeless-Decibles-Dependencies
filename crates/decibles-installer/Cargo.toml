@@ -1,0 +1,30 @@
+[package]
+name = "decibles-installer"
+description = "Decibles+ package installer: downloads, transactional installs, records, reuse, uninstall"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+decibles-archive = { workspace = true }
+decibles-core = { workspace = true }
+decibles-registry = { workspace = true }
+decibles-store = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+minisign-verify = { workspace = true }
+ureq = { workspace = true }
+tar = { workspace = true }
+zstd = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+toml = { workspace = true }
